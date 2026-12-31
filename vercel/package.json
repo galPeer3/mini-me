@@ -1,0 +1,8 @@
+{
+  "name": "mini-me",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  }
+}

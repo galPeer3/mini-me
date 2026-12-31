@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mini-Me</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="status">
+  <div class="stage"><div class="actor">
+    <img id="pose" alt="" hidden>
+    <img id="mail_bag" class="layer" src="/character/mail_bag" alt="תיק דואר" hidden>
+    <img id="pilot_hat" class="layer" src="/character/pilot_hat" alt="כובע טייס" hidden>
+  </div></div>
+  <h1 id="line" aria-live="polite">טוען…</h1>
+  <p id="when"></p>
+</main>
+<form method="post" action="/logout" class="out"><button>יציאה</button></form>
+<script src="/app.js"></script>
+</body>
+</html>

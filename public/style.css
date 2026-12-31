@@ -1,0 +1,35 @@
+:root { --ground: #d7e0e5; --ink: #22303a; --soft: #50616c; --denim: #3f6f98; --ginger: #a3401a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--ground); color: var(--ink); font: 17px/1.5 "Rubik", "Assistant", "Arial Hebrew", Arial, sans-serif; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; text-wrap: balance; }
+p { margin: 0; color: var(--soft); }
+.status { text-align: center; }
+.stage { position: relative; width: min(100%, 58dvh); aspect-ratio: 4 / 5; margin: 28px auto 20px; }
+.stage img { display: block; }
+#pose { width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 5%, #000 94%, transparent); mask-composite: intersect; }
+.layer { position: absolute; }
+.actor { position: absolute; inset: 0; transform-origin: 50% 94%; animation: breathe 3.6s ease-in-out infinite; }
+[data-pose=working] .actor, [data-pose=live] .actor { animation: focus 2.4s ease-in-out infinite; }
+[data-pose=needs_approval] .actor { animation: call 2.6s ease-in-out infinite; }
+[data-pose=sulking] .actor { animation: huff 4s ease-in-out infinite; }
+[data-pose=happy] .actor { animation: hop .9s ease-in-out infinite; }
+[data-pose=sleeping] .actor { animation: doze 5.5s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.004, 1.012); } }
+@keyframes focus { 50% { transform: translateY(.3%) rotate(-.5deg) scaleY(1.008); } }
+@keyframes call { 0%, 50%, 100% { transform: none; } 15%, 35% { transform: rotate(1.6deg) scaleY(1.015); } 25% { transform: rotate(-.8deg); } }
+@keyframes huff { 0%, 60%, 100% { transform: none; } 20% { transform: scale(1.012, 1.02); } 30% { transform: scale(1, .985) rotate(-.8deg); } }
+@keyframes hop { 0%, 100% { transform: scale(1.02, .975); } 45% { transform: translateY(-3.5%) scale(.99, 1.02); } }
+@keyframes doze { 50% { transform: rotate(1.4deg) scaleY(1.014); } }
+@media (prefers-reduced-motion: reduce) { .actor { animation: none !important; } }
+#when { margin-top: 8px; font-variant-numeric: tabular-nums; }
+.out { padding: 8px 16px 16px; text-align: center; }
+.out button { background: none; border: 0; color: var(--soft); font: inherit; font-size: .95rem; text-decoration: underline; min-height: 44px; padding: 0 16px; cursor: pointer; }
+.login { gap: 16px; }
+.login form { display: flex; flex-direction: column; gap: 6px; }
+.login label { font-weight: 600; margin-top: 8px; }
+.login input { font: inherit; padding: 11px 12px; border: 1px solid #8a9aa4; border-radius: 6px; background: #fff; color: inherit; }
+.login form button { margin-top: 16px; min-height: 48px; font: inherit; font-weight: 600; color: #fff; background: var(--denim); border: 0; border-radius: 6px; cursor: pointer; }
+.err { color: var(--ginger); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--denim); outline-offset: 2px; }

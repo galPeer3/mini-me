@@ -1,0 +1,8 @@
+{
+  "idle": {"pilot_hat": {"x": 48, "y": 4, "w": 24, "rotate": 3}, "mail_bag": {"x": 85, "y": 87, "w": 24}},
+  "working": {"pilot_hat": {"x": 51, "y": 5, "w": 24, "rotate": 0}, "mail_bag": {"x": 85, "y": 87, "w": 24}},
+  "needs_approval": {"pilot_hat": {"x": 50, "y": 4, "w": 24, "rotate": 0}, "mail_bag": {"x": 85, "y": 87, "w": 24}},
+  "sulking": {"pilot_hat": {"x": 48, "y": 5, "w": 24, "rotate": -2}, "mail_bag": {"x": 85, "y": 87, "w": 24}},
+  "happy": {"pilot_hat": {"x": 50, "y": 5, "w": 24, "rotate": 0}, "mail_bag": {"x": 85, "y": 87, "w": 24}},
+  "sleeping": {"pilot_hat": {"x": 60.5, "y": 7, "w": 24, "rotate": 14}, "mail_bag": {"x": 85, "y": 87, "w": 24}}
+}
