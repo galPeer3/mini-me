@@ -23,5 +23,5 @@ export function loginPage(o: { pending?: string; host?: string; error?: string; 
 
 function shell(body: string): string {
   return `<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mini-Me</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><main class="login"><h1><bdi>Mini-Me</bdi></h1>${body}</main></html>`;
+<title>Mini-Me</title><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/style.css"><main class="login"><h1><bdi>Mini-Me</bdi></h1>${body}</main></html>`;
 }
