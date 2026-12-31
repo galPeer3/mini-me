@@ -78,6 +78,7 @@ export function createApp(opts: {
     }, async ({ state, category, activity }) => {
       const at = now();
       const id = await db.addUpdate(userId, state, category, at); // logged first: a picture problem never costs an update
+      console.log(`mini-me update id=${id} user=${userId} ${state}/${category} at=${new Date(at).toISOString()}`); // same row as the database, so reports can be checked
       let note = '';
       if (opts.live && state === 'working' && activity?.trim()) {
         const s = describe(await db.updates(userId), at);
