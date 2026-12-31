@@ -59,7 +59,11 @@ function since(updates: Update[]): number | null {
 /** Raw state for the phone widget, which works out the pose itself between two loads. */
 export function current(updates: Update[], now: number) {
   const last = updates.at(-1), { pose, line, lastUpdateAt, pilotHat, mailBag } = describe(updates, now);
-  return { state: last?.state ?? 'idle', category: last?.category ?? 'other', since: since(updates), lastUpdateAt, pose, line, pilotHat, mailBag };
+  const day = (at: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(at);
+  const today = updates.filter((u) => day(u.at) === day(now));
+  const doneToday = Object.fromEntries(CATEGORIES.map((c) => [c, finishedTasks(today, c)]));
+  const recent = updates.slice(-12).reverse().map((u) => ({ state: u.state, category: u.category, at: u.at }));
+  return { doneToday, recent, state: last?.state ?? 'idle', category: last?.category ?? 'other', since: since(updates), lastUpdateAt, pose, line, pilotHat, mailBag };
 }
 
 function poseFor(updates: Update[], now: number): Pose {

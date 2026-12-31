@@ -31,6 +31,9 @@ test('get_status shows only the caller\'s own status and logs nothing', async ()
   const read = async (who: typeof a) => JSON.parse(((await who.client.callTool({ name: 'get_status', arguments: {} })) as any).content[0].text);
   const n = (await logOf('a')).length, mine = await read(a);
   assert.deepEqual([mine.state, mine.category, mine.pose, mine.since], ['working', 'travel', 'working', s.clock.now]);
+  assert.equal(mine.recent[0].at, s.clock.now);
+  assert.ok(mine.recent.length <= 12);
+  assert.deepEqual(Object.keys(mine.doneToday), ['travel', 'email', 'calendar', 'shopping', 'other']);
   assert.deepEqual([(await read(b)).state, (await read(b)).since], ['idle', null]);
   assert.equal((await logOf('a')).length, n);
 });
