@@ -47,15 +47,25 @@ export function describe(updates: Update[], now: number) {
   };
 }
 
+/** When the current state began. Counts from the first request: a repeated needs_approval must not restart the clock. */
+function since(updates: Update[]): number | null {
+  let i = updates.length - 1;
+  if (i < 0) return null;
+  const last = updates[i];
+  while (last.state === 'needs_approval' && i > 0 && updates[i - 1].state === 'needs_approval' && updates[i - 1].category === last.category) i--;
+  return updates[i].at;
+}
+
+/** Raw state for the phone widget, which works out the pose itself between two loads. */
+export function current(updates: Update[], now: number) {
+  const last = updates.at(-1), { pose, line, lastUpdateAt, pilotHat, mailBag } = describe(updates, now);
+  return { state: last?.state ?? 'idle', category: last?.category ?? 'other', since: since(updates), lastUpdateAt, pose, line, pilotHat, mailBag };
+}
+
 function poseFor(updates: Update[], now: number): Pose {
   const last = updates.at(-1);
   if (last?.state === 'working') return 'working';
-  if (last?.state === 'needs_approval') {
-    // Count from the first request: a repeated needs_approval must not restart the clock.
-    let i = updates.length - 1;
-    while (i > 0 && updates[i - 1].state === 'needs_approval' && updates[i - 1].category === last.category) i--;
-    return now - updates[i].at > SULK_AFTER_MS ? 'sulking' : 'needs_approval';
-  }
+  if (last?.state === 'needs_approval') return now - since(updates)! > SULK_AFTER_MS ? 'sulking' : 'needs_approval';
   if (last?.state === 'done' && now - last.at < HAPPY_FOR_MS) return 'happy';
   const h = israelHour(now);
   return h >= 23 || h < 7 ? 'sleeping' : 'idle';

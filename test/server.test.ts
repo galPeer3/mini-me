@@ -9,9 +9,10 @@ after(async () => { await a.client.close(); await b.client.close(); s.close(); }
 
 const logOf = async (who: string) => s.db.updates((await s.db.userId(who))!);
 
-test('one tool, with closed fields', async () => {
+test('two tools, with closed fields', async () => {
   const { tools } = await a.client.listTools();
-  assert.deepEqual(tools.map((t) => t.name), ['update_status']);
+  assert.deepEqual(tools.map((t) => t.name), ['update_status', 'get_status']);
+  assert.equal(tools[1].annotations?.readOnlyHint, true);
   const schema = tools[0].inputSchema as any;
   assert.deepEqual(Object.keys(schema.properties), ['state', 'category', 'activity']);
   assert.equal(schema.properties.activity.maxLength, 80);
@@ -25,6 +26,13 @@ test('an update is logged with the server time and shows on the page', async () 
   const status = await (await session(s.url, 'a')).status();
   assert.equal(status.pose, 'working');
   assert.equal(status.lastUpdateAt, s.clock.now);
+});
+test('get_status shows only the caller\'s own status and logs nothing', async () => {
+  const read = async (who: typeof a) => JSON.parse(((await who.client.callTool({ name: 'get_status', arguments: {} })) as any).content[0].text);
+  const n = (await logOf('a')).length, mine = await read(a);
+  assert.deepEqual([mine.state, mine.category, mine.pose, mine.since], ['working', 'travel', 'working', s.clock.now]);
+  assert.deepEqual([(await read(b)).state, (await read(b)).since], ['idle', null]);
+  assert.equal((await logOf('a')).length, n);
 });
 test('anything else is rejected and not logged', async () => {
   const n = (await logOf('a')).length;

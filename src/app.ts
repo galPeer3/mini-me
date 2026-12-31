@@ -8,7 +8,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { mcpAuthRouter, getOAuthProtectedResourceMetadataUrl } from '@modelcontextprotocol/sdk/server/auth/router.js';
 import { requireBearerAuth } from '@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js';
 import type { Db } from './db.ts';
-import { CATEGORIES, POSES, STATES, describe } from './pose.ts';
+import { current, CATEGORIES, POSES, STATES, describe } from './pose.ts';
 import { Provider, type CheckLogin } from './oauth.ts';
 import { loginPage, setupPage } from './html.ts';
 import { MAX_ACTIVITY, type Live } from './live.ts';
@@ -87,6 +87,12 @@ export function createApp(opts: {
       }
       return { content: [{ type: 'text', text: `Logged ${state}/${category} at ${new Date(at).toISOString()}.${note}` }] };
     });
+    server.registerTool('get_status', {
+      title: 'Read Mini-Me status',
+      description: 'Read the status that Mini-Me shows now. For the phone widget. Not needed before or after update_status.',
+      inputSchema: z.strictObject({}),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    }, async () => ({ content: [{ type: 'text', text: JSON.stringify(current(await db.updates(userId), now())) }] }));
     // Stateless, plain JSON replies: works through tunnels that do not support event streams.
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on('close', () => { void transport.close(); void server.close(); });
