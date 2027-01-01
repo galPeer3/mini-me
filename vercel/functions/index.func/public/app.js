@@ -23,6 +23,29 @@ function place(img, pos) {
   img.style.transform = `translate(-50%, -50%) rotate(${pos.rotate || 0}deg)`;
 }
 
+// The clip covers the still image only once it really plays (Low Power Mode, for example, blocks it).
+const clips = {};
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let wanted = null;
+const moving = () => document.body.classList.contains('moving'); // the head moves in a clip, so the hat waits on the floor
+async function playClip(pose) {
+  const video = $('clip');
+  if (still.matches) pose = null;
+  if (pose === wanted) { if (pose && video.paused && video.src) video.play().catch(() => {}); return; }
+  wanted = pose;
+  video.hidden = true;
+  document.body.classList.remove('moving');
+  video.pause();
+  if (!pose) return;
+  try {
+    clips[pose] ??= URL.createObjectURL(await (await fetch('/clip/' + pose).then((r) => r.ok ? r : Promise.reject(r.status))).blob());
+    if (wanted !== pose) return;
+    video.src = clips[pose];
+    await video.play();
+  } catch { if (wanted === pose && !clips[pose]) wanted = null; }
+}
+$('clip').addEventListener('playing', () => { $('clip').hidden = false; document.body.classList.add('moving'); refresh(); });
+
 async function refresh() {
   try {
     layout ??= await (await fetch('/character/layout.json')).json();
@@ -35,7 +58,8 @@ async function refresh() {
     $('pose').alt = s.line;
     $('pose').hidden = false;
     document.body.dataset.pose = s.image ? 'live' : s.pose;
-    place($('pilot_hat'), !s.image && s.pilotHat && layout[s.pose].pilot_hat);
+    playClip(s.clip ? s.pose : null);
+    place($('pilot_hat'), !s.image && s.pilotHat && (moving() ? { x: 15, y: 92, w: 24, rotate: -6 } : layout[s.pose].pilot_hat));
     place($('mail_bag'), !s.image && s.mailBag && layout[s.pose].mail_bag);
     if ($('line').textContent !== s.line) $('line').textContent = s.line;
     const t = s.lastUpdateAt;

@@ -43,7 +43,7 @@ export function createApp(opts: {
   app.set('trust proxy', opts.proxies ?? 'loopback'); // a tunnel runs on this machine and sets X-Forwarded-For
   app.use((_req, res, next) => {
     res.set({
-      'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      'Content-Security-Policy': "default-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'",
       'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex',
     });
     next();
@@ -138,13 +138,20 @@ export function createApp(opts: {
     await db.revoke(cookie(req));
     res.set('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0').redirect(303, '/login');
   });
+  const hasClip = (pose: string) => existsSync(join(characterDir, `${pose}.mp4`));
   app.get('/api/status', signedIn, async (_req, res) => {
     const s = describe(await db.updates(res.locals.userId), now());
     const image = s.pose === 'working' ? await db.latestImage(res.locals.userId) : null;
-    res.set('Cache-Control', 'no-store').json({ ...s, image });
+    res.set('Cache-Control', 'no-store').json({ ...s, image, clip: !image && hasClip(s.pose) });
   });
   // Swappable art: <name>.png, .webp or .jpg wins over the .svg placeholder. Behind login, since it looks like a real person.
   app.get('/character/layout.json', signedIn, (_req, res) => { res.sendFile('layout.json', { root: characterDir }); });
+  // Optional looping clip per pose: <pose>.mp4. Without one, the page moves the still image.
+  app.get('/clip/:pose', signedIn, (req, res) => {
+    const pose = String(req.params.pose);
+    if (!(POSES as readonly string[]).includes(pose) || !hasClip(pose)) { res.status(404).end(); return; }
+    res.set('Cache-Control', 'private, max-age=3600').sendFile(`${pose}.mp4`, { root: characterDir });
+  });
   app.get('/character/:name', signedIn, (req, res) => {
     const name = String(req.params.name);
     const known = [...POSES, 'pilot_hat', 'mail_bag'] as string[];

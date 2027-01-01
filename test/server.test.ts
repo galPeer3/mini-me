@@ -91,7 +91,7 @@ test('users see only their own status', async () => {
   assert.equal((await (await session(s.url, 'b')).status()).pose, 'needs_approval');
 });
 test('nothing is readable or writable without a login', async () => {
-  for (const p of ['/api/status', '/character/idle', '/character/layout.json']) assert.equal((await fetch(s.url + p)).status, 401, p);
+  for (const p of ['/api/status', '/character/idle', '/character/layout.json', '/clip/idle']) assert.equal((await fetch(s.url + p)).status, 401, p);
   const mcp = await fetch(`${s.url}/mcp`, { method: 'POST', body: '{}' });
   assert.equal(mcp.status, 401);
   assert.match(mcp.headers.get('www-authenticate')!, /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/);
